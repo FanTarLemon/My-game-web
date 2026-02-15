@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Tycoon - Passive Income</title>
+    
+    <!-- 1. นำเข้า Tailwind CSS เพื่อความสวยงาม (ผ่าน CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. นำเข้าไอคอน Lucide (ผ่าน CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* CSS เพิ่มเติมเล็กน้อย */
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap');
+        body { font-family: 'Kanit', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .click-animation { animation: clickPulse 0.1s ease-in-out; }
+        @keyframes clickPulse { 0% { transform: scale(1); } 50% { transform: scale(0.95); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 h-screen flex flex-col overflow-hidden selection:bg-emerald-500 selection:text-white">
+
+    <!-- Header Section -->
+    <header class="bg-slate-800 p-4 border-b border-slate-700 shadow-lg z-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="p-2 bg-emerald-500/20 rounded-lg">
+                    <i data-lucide="trending-up" class="text-emerald-400"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                        Tech Tycoon
+                    </h1>
+                    <p class="text-xs text-slate-400">สร้างรายได้ Passive Income</p>
+                </div>
+            </div>
+            
+            <div class="text-right">
+                <div class="text-2xl font-mono font-bold text-emerald-400">
+                    ฿<span id="displayMoney">0</span>
+                </div>
+                <div class="text-xs text-slate-400 flex items-center justify-end gap-1">
+                    <i data-lucide="zap" class="w-3 h-3 text-yellow-400"></i>
+                    +<span id="displayCps">0</span> / วินาที
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-hidden p-4 md:p-6 max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Left Column: Work Station -->
+        <section class="flex flex-col gap-6 h-full">
+            <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl flex flex-col items-center justify-center text-center h-full relative overflow-hidden group">
+                <!-- Background Effect -->
+                <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+                
+                <div class="z-10 mb-8">
+                    <h2 class="text-lg font-semibold text-slate-300 mb-2">Work Station</h2>
+                    <p class="text-sm text-slate-500">คลิกปุ่มเพื่อเขียนโค้ดและรับเงิน</p>
+                </div>
+
+                <!-- Main Button -->
+                <button id="clickBtn" class="relative group z-10 transition-transform active:scale-95 outline-none">
+                    <div class="absolute inset-0 bg-emerald-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-300 rounded-full"></div>
+                    <div class="relative bg-slate-700 hover:bg-slate-600 transition-all duration-150 rounded-full w-48 h-48 flex items-center justify-center border-4 border-slate-600 group-hover:border-emerald-500/50 shadow-2xl">
+                        <div class="flex flex-col items-center gap-2 pointer-events-none">
+                            <i data-lucide="terminal" class="w-12 h-12 text-emerald-400 group-hover:text-emerald-300 transition-colors"></i>
+                            <span class="font-mono text-xl font-bold text-white">CLICK!</span>
+                            <span class="text-xs text-emerald-400" id="clickValueText">+10 ฿</span>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Stats Footer -->
+                <div class="mt-8 grid grid-cols-2 gap-4 w-full text-sm z-10">
+                   <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-700/50">
+                     <div class="text-slate-500 text-xs">รายได้ตลอดชีพ</div>
+                     <div class="font-mono text-emerald-400">฿<span id="lifetimeEarnings">0</span></div>
+                   </div>
+                   <div class="bg-slate-900/50 p-3 rounded-lg border border-slate-700/50">
+                     <div class="text-slate-500 text-xs">ตำแหน่งงาน</div>
+                     <div class="font-mono text-cyan-400" id="rankDisplay">Junior Dev</div>
+                   </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Shop / Investments -->
+        <section class="flex flex-col h-full overflow-hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="dollar-sign" class="text-yellow-400"></i>
+                    Investments
+                </h2>
+                <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded border border-slate-700">
+                    Passive Income
+                </span>
+            </div>
+
+            <!-- Shop Container -->
+            <div id="shopContainer" class="space-y-3 overflow-y-auto pr-2 pb-20 h-full">
+                <!-- Items will be injected here by JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // 1. Game State (ตัวแปรเก็บค่าต่างๆ)
+        let money = 0;
+        let lifetimeEarnings = 0;
+        let cps = 0; // Cash Per Second
+
+        // รายการสินค้า
+        let items = [
+            { id: 1, name: "รับจ้างฟรีแลนซ์", cost: 100, income: 5, count: 0, icon: "mouse-pointer-2" },
+            { id: 2, name: "ขุด Bitcoin (GPU)", cost: 500, income: 25, count: 0, icon: "cpu" },
+            { id: 3, name: "เปิดเซิร์ฟเวอร์เกม", cost: 2000, income: 120, count: 0, icon: "server" },
+            { id: 4, name: "บริษัท AI Startup", cost: 10000, income: 750, count: 0, icon: "globe" },
+            { id: 5, name: "สร้าง Metaverse", cost: 50000, income: 2500, count: 0, icon: "glasses" },
+        ];
+
+        // 2. ฟังก์ชันอัปเดตหน้าจอ (UI)
+        function updateUI() {
+            // อัปเดตตัวเลขเงิน
+            document.getElementById('displayMoney').innerText = Math.floor(money).toLocaleString();
+            document.getElementById('displayCps').innerText = Math.floor(cps).toLocaleString();
+            document.getElementById('lifetimeEarnings').innerText = Math.floor(lifetimeEarnings).toLocaleString();
+            
+            // อัปเดตมูลค่าการคลิก
+            const clickVal = 10 + (cps * 0.1);
+            document.getElementById('clickValueText').innerText = `+${Math.floor(clickVal).toLocaleString()} ฿`;
+
+            // อัปเดตตำแหน่ง (Rank)
+            const rankEl = document.getElementById('rankDisplay');
+            if (lifetimeEarnings > 1000000) rankEl.innerText = "Tech Mogul";
+            else if (lifetimeEarnings > 100000) rankEl.innerText = "CEO";
+            else if (lifetimeEarnings > 10000) rankEl.innerText = "Senior Dev";
+            else rankEl.innerText = "Junior Dev";
+
+            // เรนเดอร์รายการสินค้าใหม่
+            renderShop();
+        }
+
+        // 3. ฟังก์ชันสร้างรายการสินค้า (Render Shop)
+        function renderShop() {
+            const container = document.getElementById('shopContainer');
+            container.innerHTML = ''; // ล้างของเก่า
+
+            items.forEach((item, index) => {
+                const canBuy = money >= item.cost;
+                
+                // สร้าง HTML ของแต่ละไอเทม
+                const itemHTML = `
+                <button onclick="buyItem(${index})" ${!canBuy ? 'disabled' : ''} 
+                    class="w-full flex items-center justify-between p-4 rounded-xl border transition-all duration-200 group text-left relative overflow-hidden
+                    ${canBuy 
+                        ? 'bg-slate-800 border-slate-700 hover:border-emerald-500/50 hover:bg-slate-750 hover:translate-x-1 shadow-md cursor-pointer' 
+                        : 'bg-slate-800/50 border-slate-800 opacity-60 cursor-not-allowed grayscale'
+                    }">
+                    
+                    <div class="flex items-center gap-4 z-10">
+                        <div class="p-3 rounded-lg ${canBuy ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-700 text-slate-500'}">
+                            <i data-lucide="${item.icon}"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-200">${item.name}</div>
+                            <div class="text-xs text-slate-400 flex gap-2">
+                                <span>ผลิต: <span class="text-emerald-400">+${item.income.toLocaleString()}/วิ</span></span>
+                                <span>•</span>
+                                <span>มีแล้ว: ${item.count}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-right z-10">
+                        <div class="font-mono font-bold ${canBuy ? 'text-yellow-400' : 'text-slate-500'}">
+                            ฿${item.cost.toLocaleString()}
+                        </div>
+                        ${canBuy ? '<div class="text-[10px] text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2 right-4">ซื้อเลย!</div>' : ''}
+                    </div>
+                </button>
+                `;
+                container.innerHTML += itemHTML;
+            });
+            
+            // สั่งให้ไอคอน Lucide ทำงานใหม่หลังจากสร้าง HTML เสร็จ
+            lucide.createIcons();
+        }
+
+        // 4. ฟังก์ชันซื้อของ
+        function buyItem(index) {
+            const item = items[index];
+            if (money >= item.cost) {
+                money -= item.cost;
+                cps += item.income;
+                item.count++;
+                item.cost = Math.floor(item.cost * 1.5); // ราคาขึ้น 1.5 เท่า
+                
+                updateUI();
+                saveGame(); // เซฟเกมทุกครั้งที่ซื้อ
+            }
+        }
+
+        // 5. ฟังก์ชันคลิกทำงาน (Active Income)
+        document.getElementById('clickBtn').addEventListener('click', () => {
+            const clickValue = 10 + (cps * 0.1); // สูตร: 10 + 10% ของ CPS
+            money += clickValue;
+            lifetimeEarnings += clickValue;
+            updateUI();
+        });
+
+        // 6. Game Loop (รันทุก 1 วินาที)
+        setInterval(() => {
+            if (cps > 0) {
+                money += cps;
+                lifetimeEarnings += cps;
+                updateUI();
+                // saveGame(); // ถ้าอยากให้เซฟออโต้ เปิดบรรทัดนี้
+            }
+        }, 1000);
+
+        // 7. ระบบเซฟ/โหลด (แถมให้)
+        function saveGame() {
+            const saveData = { money, lifetimeEarnings, cps, items };
+            localStorage.setItem('techTycoonSave', JSON.stringify(saveData));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('techTycoonSave');
+            if (saved) {
+                const data = JSON.parse(saved);
+                money = data.money;
+                lifetimeEarnings = data.lifetimeEarnings;
+                cps = data.cps;
+                items = data.items;
+            }
+        }
+
+        // เริ่มเกม
+        loadGame(); // โหลดเซฟเก่าถ้ามี
+        updateUI();
+        lucide.createIcons(); // เรียกใช้ไอคอนครั้งแรก
+    </script>
+</body>
+</html>
